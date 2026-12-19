@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How AI Works — Interactive Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" id="btn-home" title="Back to Overview">
+        <span>How AI Works</span>
+        <span class="brand-badge">Interactive Lab</span>
+      </button>
+
+      <nav class="nav-trail" id="nav-trail" aria-label="Chapters"></nav>
+
+      <div class="controls-right">
+        <button class="toggle-btn on" id="btn-math-toggle" title="Toggle Linear Algebra &amp; Calculus recaps">
+          <span>∑ Math Recaps: ON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="app-root"></main>
+
+  <script defer src="app.js"></script>
+  <script defer src="chapters/ch1-slopes.js"></script>
+  <script defer src="chapters/ch2-weights-bias.js"></script>
+  <script defer src="chapters/ch3-training.js"></script>
+  <script defer src="chapters/ch4-transformer.js"></script>
+  <script defer src="chapters/ch5-tokens.js"></script>
+  <script defer src="chapters/ch6-context.js"></script>
+  <script defer src="chapters/ch7-agents-mcp.js"></script>
+  <script defer src="chapters/ch8-personal-agents.js"></script>
+</body>
+</html>
