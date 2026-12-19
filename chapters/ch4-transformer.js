@@ -1,9 +1,10 @@
 (function () {
   window.AI_LAB.registerChapter(4, function (root) {
-    let activeTab = "attention"; // embeddings | attention | layers
+    let activeTab = "attention"; // embeddings | attention | layers | openvsclosed
     let sentenceMode = 0; // 0: "it saw inflation", 1: "they were too low"
     let selectedWordIdx = 5; // "it" or "they"
     let selectedEmbed = "mortgage";
+    let modelScenario = "privacy";
 
     const EMBEDS = [
       { word: "mortgage", x: 110, y: 95,  vec: [0.88, 0.72, -0.15, 0.41], group: "Real Estate" },
@@ -69,6 +70,7 @@
           <button class="tab-btn" data-tab="embeddings">1. Word Embeddings (Vectors)</button>
           <button class="tab-btn active" data-tab="attention">2. Self-Attention Spotlight</button>
           <button class="tab-btn" data-tab="layers">3. Transformer Block Stack</button>
+          <button class="tab-btn" data-tab="openvsclosed">4. Open Weights vs. Frontier Labs</button>
         </div>
         <div id="ch4-body"></div>
       </div>
@@ -211,6 +213,85 @@
             <strong>Scale Bridge:</strong> Our Chapter 1–3 home model had <strong>2 to 4 parameters</strong>. A modern frontier GPT model has <strong>hundreds of billions of weights (<code>w</code>) and biases (<code>b</code>)</strong> trained with the exact same gradient descent principle!
           </div>
         `;
+      }
+
+      if (activeTab === "openvsclosed") {
+        const SCENARIOS = {
+          privacy: {
+            label: "Private Tax / HR / Health Docs",
+            winner: "Local Open-Weight Model",
+            color: "var(--c-output)",
+            why: "Zero data leaves your laptop. Even offline on a plane, your files never touch an external server."
+          },
+          reasoning: {
+            label: "Hard Strategy, Coding & Synthesis",
+            winner: "Frontier Cloud Lab (OpenAI / Anthropic / Google)",
+            color: "var(--c-input)",
+            why: "Frontier models have far more parameters (weights) and test-time compute, giving top accuracy on nuanced multi-step reasoning."
+          },
+          volume: {
+            label: "Classify 10,000 Receipts or Notes",
+            winner: "Local Open-Weight Model",
+            color: "var(--c-output)",
+            why: "Once downloaded, marginal cost per token is ~$0—great for high-volume, straightforward tasks."
+          },
+          everyday: {
+            label: "Daily Work/Home Copilot + Tools",
+            winner: "Frontier Cloud Lab (or Hybrid)",
+            color: "var(--c-bias)",
+            why: "Fastest setup, huge context windows, and polished web/mobile/MCP integrations—no GPU hardware needed."
+          }
+        };
+        const sc = SCENARIOS[modelScenario];
+
+        body.innerHTML = `
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-top:0;">
+            Remember <code>w</code> and <code>b</code> from Chapters 2–3? After spending millions of dollars training a Transformer, a lab holds a giant file of learned <strong>weights</strong>. The big industry split is whether they <strong>publish those weights</strong> or keep them private behind an API:
+          </p>
+
+          <div class="grid-equal" style="margin-bottom:14px;">
+            <div style="border:1px solid var(--c-output); border-radius:12px; padding:14px; background:var(--c-output-bg);">
+              <span class="badge badge-output">Open-Weight / Local Models</span>
+              <div style="font-size:0.84rem; color:var(--text-muted); margin:6px 0;">Examples: <strong>Llama, Qwen, Gemma, Mistral, DeepSeek</strong> (run via Ollama / LM Studio)</div>
+              <ul style="font-size:0.85rem; margin:6px 0 0 18px; padding:0; line-height:1.5;">
+                <li><strong>How it works:</strong> You download the trained weight file (<code>w</code>, <code>b</code>) and run inference on your own laptop/GPU.</li>
+                <li><strong>Privacy &amp; Control:</strong> 100% local, works offline, no vendor lock-in or sudden model changes.</li>
+                <li><strong>Trade-off:</strong> Limited by your computer's RAM/VRAM—smaller models (7B–14B) fit on laptops; huge ones need expensive GPUs.</li>
+              </ul>
+            </div>
+
+            <div style="border:1px solid var(--c-input); border-radius:12px; padding:14px; background:var(--c-input-bg);">
+              <span class="badge badge-input">Frontier Closed Labs</span>
+              <div style="font-size:0.84rem; color:var(--text-muted); margin:6px 0;">Examples: <strong>OpenAI (GPT), Anthropic (Claude), Google (Gemini)</strong></div>
+              <ul style="font-size:0.85rem; margin:6px 0 0 18px; padding:0; line-height:1.5;">
+                <li><strong>How it works:</strong> Weights stay private in the lab's cloud data centers; you send prompts and rent predictions per token.</li>
+                <li><strong>Capability:</strong> Largest parameter counts, strongest reasoning, multimodal vision/audio, and massive context windows.</li>
+                <li><strong>Trade-off:</strong> Ongoing subscription or per-token API cost, requires internet, and data is processed on their servers.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div style="border:1px solid var(--border); border-radius:12px; padding:14px;">
+            <strong style="font-size:0.9rem;">Interactive Picker — Which Should You Use?</strong>
+            <div class="btn-group" style="margin:8px 0 10px;">
+              ${Object.keys(SCENARIOS).map((k) =>
+                `<button class="btn btn-sm ${k === modelScenario ? "btn-primary" : ""}" data-sc="${k}">${SCENARIOS[k].label}</button>`
+              ).join("")}
+            </div>
+            <div style="font-size:0.88rem;">
+              <strong>Best Fit:</strong> <span style="color:${sc.color}; font-weight:800;">${sc.winner}</span><br/>
+              <span style="color:var(--text-muted);">${sc.why}</span>
+            </div>
+          </div>
+
+          <div class="callout callout-math math-only">
+            <strong>Econ Recap (CapEx vs. OpEx):</strong> Frontier APIs are pure <strong>variable OpEx</strong> ($ per 1M tokens, zero hardware upfront). Local open-weight models flip that to <strong>fixed hardware CapEx</strong> (buying RAM/GPU) with near-zero marginal cost per token—making local great for high-volume or private workloads, and frontier great for peak intelligence.
+          </div>
+        `;
+
+        body.querySelectorAll("[data-sc]").forEach((btn) => {
+          btn.addEventListener("click", () => { modelScenario = btn.dataset.sc; renderBody(); });
+        });
       }
     }
 
